@@ -557,6 +557,10 @@
     <td><input type="text" id="diaDiemDichBaoThue" placeholder="Điền mã" class="equal-width-input" oninput="highlightInput(this)"></td>
   </tr>
   <tr>
+    <td class="label">Ngày bắt đầu:</td>
+    <td><input type="text" id="ngayBatDau" placeholder="DD/MM/YYYY" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
     <td class="label">Ngày đến:</td>
     <td><input type="text" id="ngayDenDich" placeholder="DD/MM/YYYY" class="equal-width-input" oninput="highlightInput(this)"></td>
   </tr>
@@ -979,6 +983,7 @@ document.getElementById('exportXML')?.addEventListener('click', () => {
     maXacDinhThoiHanNopThue: document.getElementById('maXacDinhThoiHanNopThue')?.value || '',
     diaDiemDichBaoThue: document.getElementById('diaDiemDichBaoThue')?.value || '',
     ngayDenDich: document.getElementById('ngayDenDich')?.value.replace(/-/g, '') || '',
+    ngayBatDau: document.getElementById('ngayBatDau')?.value.replace(/-/g, '') || '',
     ghiChu: document.getElementById('ghiChu')?.value || '',
     currencyExchangeRate: document.getElementById('currencyExchangeRate')?.value || ''
   };
@@ -1256,7 +1261,7 @@ document.getElementById('exportXML')?.addEventListener('click', () => {
       <TaxCodeDeferredTaxVAT />
       <NameDeferredTaxVAT />
       <DeadlinePaymentAfterTaxVAT />
-      <StartDate />
+      <StartDate>${escapeXML(data.ngayBatDau)}</StartDate>
       <TransitLocationForBondedTransport />
       <ArrivalDateTransport />
       <StartDateOfTransport />
@@ -1376,6 +1381,7 @@ document.getElementById('importXML')?.addEventListener('change', (event) => {
         maXacDinhThoiHanNopThue: getXmlValue(declarationNode, 'CodeOfExtendingDueDateForPayment'),
         currencyExchangeRate: getXmlValue(declarationNode, 'CurrencyExchangeRate'),
         diaDiemDichBaoThue: getXmlValue(declarationNode, 'DestinationLocationForBondedTransport'),
+        ngayBatDau: formatDate(getXmlValue(declarationNode, 'StartDate')),
         ngayDenDich: formatDate(getXmlValue(declarationNode, 'ArrivalDateOfTransport')),
         ghiChu: getXmlValue(declarationNode, 'Notes')
       };
