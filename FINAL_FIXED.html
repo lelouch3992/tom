@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>TẠO TK NHẬP HUALIDA 🙄</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    background: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 20px;
+  }
+  table { border-collapse: collapse; }
+  td { padding: 6px 8px; vertical-align: middle; word-wrap: break-word; }
+  input, select, textarea, button {
+    font-family: Arial, sans-serif; font-size: 14px;
+    padding: 5px; border: 1px solid #888; border-radius: 4px;
+  }
+  input[readonly] {
+    background: #e9ecef;
+    font-weight: bold;
+    color: #333;
+    border-color: #ccc;
+  }
+  .label { white-space: nowrap; font-weight: bold; }
+  .note-label {
+    font-size: 12px;
+    font-style: italic;
+    color: #555;
+    white-space: normal;
+  }
+  .input-highlight {
+    background-color: #DFF2FF;
+    border-color: #87CEEB;
+  }
+  .readonly-highlight {
+    background-color: #FFFACD;
+    border-color: #FFD700;
+  }
+  .filled-input {
+    color: red;
+    font-weight: bold;
+  }
+  h4 {
+    width: 100%;
+    text-align: center;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 5px;
+    margin-top: 20px;
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+  .equal-width-input {
+    width: 600px;
+  }
+  .center-table {
+    margin: 0 auto;
+  }
+  .address-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .country-code {
+    display: flex;
+    gap: 10px;
+  }
+  .half-width {
+    width: 48%;
+    max-width: 290px;
+  }
+  .code-width {
+    width: 100px;
+  }
+  .name-width {
+    width: 485px;
+  }
+  .quantity-unit, .weight-unit {
+    display: flex;
+    gap: 10px;
+  }
+  .unit-input {
+    width: 100px;
+  }
+  .unit-select {
+    width: 485px;
+  }
+  .note-textarea {
+    height: 40px;
+    resize: none;
+  }
+  .button-container {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin: 10px 0;
+  }
+  .button {
+    padding: 8px 16px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .button:hover {
+    background: #0056b3;
+  }
+  .import-button {
+    background: #28a745;
+  }
+  .import-button:hover {
+    background: #1e7e34;
+  }
+  .export-button {
+    background: #ffc107;
+    color: #212529;
+  }
+  .export-button:hover {
+    background: #e0a800;
+  }
+  .goods-table {
+    border: 1px solid #dee2e6;
+    margin-top: 10px;
+    width: 100%;
+    max-width: 1200px;
+  }
+  .goods-table th,
+  .goods-table td {
+    border: 1px solid #dee2e6;
+    padding: 8px;
+    text-align: center;
+    font-size: 12px;
+  }
+  .goods-table th {
+    background-color: #f8f9fa;
+    font-weight: bold;
+  }
+  .goods-table input,
+  .goods-table textarea {
+    width: 100%;
+    border: 1px solid #ccc;
+    padding: 4px;
+    font-size: 11px;
+    min-width: 60px;
+  }
+  .goods-table textarea {
+    resize: vertical;
+    min-height: 40px;
+  }
+  .delete-row {
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    padding: 2px 6px;
+    cursor: pointer;
+    font-size: 10px;
+  }
+  .delete-row:hover {
+    background: #c82333;
+  }
+  .add-row {
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    cursor: pointer;
+    margin: 10px;
+  }
+  .add-row:hover {
+    background: #218838;
+  }
+  .hidden-span {
+    position: absolute;
+    visibility: hidden;
+    white-space: nowrap;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    padding: 4px;
+  }
+  .total-container {
+    display: flex;
+    gap: 20px;
+    margin: 10px 0;
+    justify-content: center;
+    align-items: center;
+  }
+  .total-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .total-label {
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .total-value {
+    font-weight: bold;
+    color: #dc3545;
+    min-width: 100px;
+    text-align: right;
+  }
+  @media (max-width: 1200px) {
+    .goods-table {
+      font-size: 10px;
+    }
+    .goods-table input,
+    .goods-table textarea {
+      font-size: 9px;
+      padding: 2px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h4>Tờ khai nhập khẩu</h4>
+
+<div class="button-container">
+  <button id="importExcelButton" class="button import-button">Nhập từ Excel</button>
+  <input type="file" id="importExcel" style="display: none;">
+  <button id="importXMLButton" class="button">Nhập từ XML</button>
+  <input type="file" id="importXML" style="display: none;">
+</div>
+
+<table class="center-table">
+  <tr>
+    <td class="label">Ngày khai báo:</td>
+    <td><input type="date" id="ngayKhaiBao"></td>
+  </tr>
+  <tr>
+    <td class="label">Mã loại hình:</td>
+    <td>
+      <select id="maLoaiHinh" class="equal-width-input">
+        <option value="">Chọn loại hình</option>
+        <option value="NK">NK - Nhập khẩu</option>
+        <option value="XK">XK - Xuất khẩu</option>
+      </select>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Phân loại CN/TC:</td>
+    <td>
+      <select id="phanLoaiCN_TC" class="equal-width-input">
+        <option value="">Chọn phân loại</option>
+        <option value="1">1 - Cá nhân</option>
+        <option value="2">2 - Tổ chức</option>
+      </select>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Mã hải quan:</td>
+    <td>
+      <select id="maHQ" class="equal-width-input">
+        <option value="">Chọn cảng</option>
+        <option value="110">110 - Hải Phòng</option>
+        <option value="111">111 - Hồ Chí Minh</option>
+        <option value="112">112 - Đà Nẵng</option>
+        <option value="113">113 - Cần Thơ</option>
+        <option value="114">114 - Quảng Ninh</option>
+      </select>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Mã bộ phận:</td>
+    <td><input type="text" id="maBoPhan" placeholder="Điền mã bộ phận" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Mã PTVC:</td>
+    <td>
+      <select id="maPTVC" class="equal-width-input">
+        <option value="">Chọn phương tiện</option>
+        <option value="10">10 - Đường biển</option>
+        <option value="20">20 - Đường sắt</option>
+        <option value="30">30 - Đường bộ</option>
+        <option value="40">40 - Đường hàng không</option>
+        <option value="50">50 - Bưu điện</option>
+        <option value="70">70 - Đường ống dẫn</option>
+        <option value="90">90 - Khác</option>
+      </select>
+    </td>
+  </tr>
+</table>
+
+<h4>Thông tin người nhập khẩu</h4>
+<table class="center-table">
+  <tr>
+    <td class="label">Mã số thuế:</td>
+    <td><input type="text" id="importerCode" placeholder="Mã số thuế" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Tên người nhập khẩu:</td>
+    <td><input type="text" id="importerName" placeholder="Tên công ty/cá nhân" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Mã bưu chính:</td>
+    <td><input type="text" id="importerPostalCode" placeholder="Mã bưu chính" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Địa chỉ:</td>
+    <td><textarea id="importerAddress" placeholder="Địa chỉ đầy đủ" class="equal-width-input note-textarea" oninput="highlightInput(this)"></textarea></td>
+  </tr>
+  <tr>
+    <td class="label">Số điện thoại:</td>
+    <td><input type="text" id="importerPhone" placeholder="Số điện thoại" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+</table>
+
+<h4>Thông tin người xuất khẩu</h4>
+<table class="center-table">
+  <tr>
+    <td class="label">Tên người xuất khẩu:</td>
+    <td><input type="text" id="exporterName" placeholder="Tên công ty xuất khẩu" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Địa chỉ 1:</td>
+    <td><input type="text" id="exporterAddress1" placeholder="Địa chỉ 1" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Địa chỉ 2:</td>
+    <td><input type="text" id="exporterAddress2" placeholder="Địa chỉ 2" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Địa chỉ 3:</td>
+    <td><input type="text" id="exporterAddress3" placeholder="Địa chỉ 3" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Địa chỉ 4:</td>
+    <td><input type="text" id="exporterAddress4" placeholder="Địa chỉ 4" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Mã nước:</td>
+    <td>
+      <select id="maNuoc" class="equal-width-input">
+        <option value="">Chọn nước</option>
+        <option value="CN">CN - Trung Quốc</option>
+        <option value="US">US - Hoa Kỳ</option>
+        <option value="JP">JP - Nhật Bản</option>
+        <option value="KR">KR - Hàn Quốc</option>
+        <option value="DE">DE - Đức</option>
+        <option value="TH">TH - Thái Lan</option>
+        <option value="MY">MY - Malaysia</option>
+        <option value="SG">SG - Singapore</option>
+        <option value="IN">IN - Ấn Độ</option>
+        <option value="ID">ID - Indonesia</option>
+      </select>
+    </td>
+  </tr>
+</table>
+
+<h4>Thông tin hàng hóa và vận chuyển</h4>
+<table class="center-table">
+  <tr>
+    <td class="label">Số lượng kiện:</td>
+    <td><input type="number" id="packageQuantity" placeholder="Số kiện" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Đơn vị kiện:</td>
+    <td>
+      <select id="packageUnit" class="equal-width-input">
+        <option value="">Chọn đơn vị</option>
+        <option value="BOX">BOX - Thùng</option>
+        <option value="CTN">CTN - Carton</option>
+        <option value="PKG">PKG - Package</option>
+        <option value="PCE">PCE - Pieces</option>
+        <option value="BAG">BAG - Bao</option>
+      </select>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Trọng lượng tổng:</td>
+    <td><input type="number" step="0.01" id="grossWeight" placeholder="Kg" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Đơn vị trọng lượng:</td>
+    <td>
+      <select id="weightUnit" class="equal-width-input">
+        <option value="">Chọn đơn vị</option>
+        <option value="KGM">KGM - Kilogram</option>
+        <option value="TNE">TNE - Tonne</option>
+        <option value="GRM">GRM - Gram</option>
+      </select>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Ngày hàng đến:</td>
+    <td><input type="date" id="ngayHangDen" class="equal-width-input"></td>
+  </tr>
+  <tr>
+    <td class="label">Nơi dỡ hàng:</td>
+    <td><input type="text" id="unloadingLocation" placeholder="Mã nơi dỡ hàng" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Nơi xếp hàng:</td>
+    <td><input type="text" id="loadingLocation" placeholder="Mã nơi xếp hàng" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Số lượng container:</td>
+    <td><input type="number" id="containerQuantity" placeholder="Số container" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Mã kho hải quan:</td>
+    <td><input type="text" id="warehouseCode" placeholder="Mã kho" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Ký hiệu bao bì:</td>
+    <td><input type="text" id="kyHieuBaoBi" placeholder="Ký hiệu đánh dấu" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Mã tàu chở hàng:</td>
+    <td><input type="text" id="loadingVesselCode" placeholder="Mã tàu" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+</table>
+
+<h4>Thông tin hợp đồng và hóa đơn</h4>
+<table class="center-table">
+  <tr>
+    <td class="label">Số hợp đồng:</td>
+    <td><input type="text" id="soHopDong" placeholder="Số hợp đồng" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Ngày hợp đồng:</td>
+    <td><input type="text" id="ngayHopDong" placeholder="DD/MM/YYYY" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Phân loại hình thức hóa đơn:</td>
+    <td>
+      <select id="phanLoaiHinhThucHoaDon" class="equal-width-input">
+        <option value="">Chọn loại hóa đơn</option>
+        <option value="1">1 - Hóa đơn thương mại</option>
+        <option value="2">2 - Hóa đơn tạm tính</option>
+        <option value="3">3 - Hóa đơn pro forma</option>
+      </select>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Số hóa đơn:</td>
+    <td><input type="text" id="soHoaDon" placeholder="Số hóa đơn" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Ngày phát hành:</td>
+    <td><input type="text" id="ngayPhatHanh" placeholder="DD/MM/YYYY" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Phương thức thanh toán:</td>
+    <td>
+      <select id="phuongThucThanhToan" class="equal-width-input">
+        <option value="">Chọn phương thức</option>
+        <option value="1">1 - Trả trước</option>
+        <option value="2">2 - Thanh toán ngay</option>
+        <option value="3">3 - Trả sau</option>
+        <option value="4">4 - L/C</option>
+      </select>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Điều kiện giá hóa đơn:</td>
+    <td>
+      <select id="dieuKienGiaHoaDon" class="equal-width-input">
+        <option value="">Chọn điều kiện</option>
+        <option value="EXW">EXW - Ex Works</option>
+        <option value="FOB">FOB - Free on Board</option>
+        <option value="CFR">CFR - Cost and Freight</option>
+        <option value="CIF">CIF - Cost, Insurance and Freight</option>
+        <option value="CPT">CPT - Carriage Paid To</option>
+        <option value="CIP">CIP - Carriage and Insurance Paid</option>
+        <option value="DAT">DAT - Delivered at Terminal</option>
+        <option value="DAP">DAP - Delivered at Place</option>
+        <option value="DDP">DDP - Delivered Duty Paid</option>
+      </select>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Mã đồng tiền hóa đơn:</td>
+    <td>
+      <select id="maDongTienHoaDon" class="equal-width-input">
+        <option value="">Chọn đồng tiền</option>
+        <option value="USD">USD - Đô la Mỹ</option>
+        <option value="EUR">EUR - Euro</option>
+        <option value="JPY">JPY - Yen Nhật</option>
+        <option value="CNY">CNY - Nhân dân tệ</option>
+        <option value="KRW">KRW - Won Hàn Quốc</option>
+        <option value="VND">VND - Việt Nam đồng</option>
+      </select>
+    </td>
+  </tr>
+</table>
+
+<h4>Thông tin định giá và thuế</h4>
+<table class="center-table">
+  <tr>
+    <td class="label">Mã phân loại khai trị giá:</td>
+    <td>
+      <select id="maPhanLoaiKhaiTriGia" class="equal-width-input">
+        <option value="">Chọn mã</option>
+        <option value="1">1 - Giá trị giao dịch</option>
+        <option value="2">2 - Giá trị giao dịch hàng hóa giống hệt</option>
+        <option value="3">3 - Giá trị giao dịch hàng hóa tương tự</option>
+        <option value="4">4 - Phương pháp trừ lùi</option>
+        <option value="5">5 - Phương pháp cộng lên</option>
+        <option value="6">6 - Phương pháp dự phòng</option>
+      </select>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Mã xác định thời hạn nộp thuế:</td>
+    <td>
+      <select id="maXacDinhThoiHanNopThue" class="equal-width-input">
+        <option value="">Chọn mã</option>
+        <option value="1">1 - Nộp ngay</option>
+        <option value="2">2 - Gia hạn</option>
+        <option value="3">3 - Tạm nộp</option>
+      </select>
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Tỷ giá hối đoái:</td>
+    <td><input type="number" step="0.01" id="currencyExchangeRate" placeholder="Tỷ giá" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Địa điểm đích cho vận chuyển bảo thuế:</td>
+    <td><input type="text" id="diaDiemDichBaoThue" placeholder="Điền mã" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Ngày bắt đầu:</td>
+    <td><input type="text" id="ngayBatDau" placeholder="DD/MM/YYYY" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Ngày đến:</td>
+    <td><input type="text" id="ngayDenDich" placeholder="DD/MM/YYYY" class="equal-width-input" oninput="highlightInput(this)"></td>
+  </tr>
+  <tr>
+    <td class="label">Phần ghi chú:</td>
+    <td><textarea id="ghiChu" maxlength="100" class="equal-width-input note-textarea" oninput="highlightInput(this)"></textarea></td>
+  </tr>
+</table>
+
+<h4>Danh sách hàng hóa</h4>
+<table class="goods-table" id="goodsTable">
+  <thead>
+    <tr>
+      <th style="width: 40px;">STT</th>
+      <th style="width: 120px;">Mã hàng</th>
+      <th style="width: 100px;">Mã HS</th>
+      <th style="width: 200px;">Tên hàng</th>
+      <th style="width: 80px;">SL 1</th>
+      <th style="width: 80px;">ĐV 1</th>
+      <th style="width: 80px;">SL 2</th>
+      <th style="width: 80px;">ĐV 2</th>
+      <th style="width: 100px;">Đơn giá</th>
+      <th style="width: 100px;">Trị giá</th>
+      <th style="width: 60px;">Tiền tệ</th>
+      <th style="width: 80px;">Thuế NK</th>
+      <th style="width: 80px;">Miễn/Giảm</th>
+      <th style="width: 80px;">Đơn vị chuẩn</th>
+      <th style="width: 50px;">Xóa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td><input type="text" name="itemCode_1" placeholder="Mã hàng" oninput="adjustInputWidth(this)"></td>
+      <td><input type="text" name="hsCode_1" placeholder="Mã HS" oninput="adjustInputWidth(this)"></td>
+      <td><textarea name="itemName_1" placeholder="Tên hàng hóa" oninput="adjustInputWidth(this)"></textarea></td>
+      <td><input type="number" name="quantity1_1" placeholder="SL" step="0.01" oninput="calculateValues(this); adjustInputWidth(this)"></td>
+      <td><input type="text" name="quantityUnitCode1_1" placeholder="ĐV" oninput="adjustInputWidth(this)"></td>
+      <td><input type="number" name="quantity2_1" placeholder="SL2" step="0.01" oninput="adjustInputWidth(this)"></td>
+      <td><input type="text" name="quantityUnitCode2_1" placeholder="ĐV2" oninput="adjustInputWidth(this)"></td>
+      <td><input type="number" name="invoiceUnitPrice_1" placeholder="Đơn giá" step="0.01" oninput="calculateValues(this); adjustInputWidth(this)"></td>
+      <td><input type="number" name="invoiceValue_1" placeholder="Trị giá" step="0.01" readonly></td>
+      <td><input type="text" name="unitPriceCurrencyCode_1" value="USD" oninput="adjustInputWidth(this)"></td>
+      <td><input type="text" name="importTaxClassificationCode_1" value="B01" oninput="adjustInputWidth(this)"></td>
+      <td><input type="text" name="exemptionReductionCode_1" value="XN210" oninput="adjustInputWidth(this)"></td>
+      <td><input type="text" name="customsStandardUnit_1" placeholder="Đơn vị" oninput="adjustInputWidth(this)"></td>
+      <td><button type="button" class="delete-row" onclick="deleteRow(this)">Xóa</button></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="button-container">
+  <button type="button" class="add-row" onclick="addRow()">Thêm dòng</button>
+</div>
+
+<div class="total-container">
+  <div class="total-item">
+    <span class="total-label">Tổng trị giá:</span>
+    <span class="total-value" id="totalValue">0.00 USD</span>
+  </div>
+  <div class="total-item">
+    <span class="total-label">Tổng số lượng:</span>
+    <span class="total-value" id="totalQuantity">0</span>
+  </div>
+</div>
+
+<div class="button-container">
+  <button id="exportXML">Xuất XML</button>
+</div>
+
+<script>
+// Khởi tạo ngày hiện tại
+document.addEventListener('DOMContentLoaded', function() {
+  setCurrentDate();
+});
+
+// Hàm đặt ngày hiện tại
+function setCurrentDate() {
+  const today = new Date();
+  const todayFormatted = today.toISOString().split('T')[0];
+  
+  const ngayKhaiBao = document.getElementById('ngayKhaiBao');
+  if (ngayKhaiBao) ngayKhaiBao.value = todayFormatted;
+
+  const ngayHangDen = document.getElementById('ngayHangDen');
+  if (ngayHangDen) ngayHangDen.value = todayFormatted;
+
+  const ngayDenDich = document.getElementById('ngayDenDich');
+  if (ngayDenDich) ngayDenDich.value = todayFormatted;
+}
+
+// Hàm thoát XML để tránh lỗi
+function escapeXML(str) {
+  if (typeof str !== 'string' || str === null) {
+    return '';
+  }
+  return str.replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&apos;');
+}
+
+// Hàm đo kích thước văn bản
+function adjustInputWidth(input) {
+  if (!input || !input.value) return;
+  const hiddenSpan = document.createElement('span');
+  hiddenSpan.className = 'hidden-span';
+  hiddenSpan.textContent = input.value || input.placeholder;
+  document.body.appendChild(hiddenSpan);
+  const width = hiddenSpan.offsetWidth + 10;
+  document.body.removeChild(hiddenSpan);
+  const maxWidth = input.name.includes('itemName') ? 500 : (input.name.includes('itemCode') ? 400 : 150);
+  input.style.width = `${Math.min(Math.max(width, 100), maxWidth)}px`;
+}
+
+// Chuyển đổi đơn vị
+function convertUnit(unit) {
+  let normalizedUnit = unit.trim().toUpperCase();
+  switch(normalizedUnit) {
+    case 'PCS': return 'PCE';
+    case 'M': return 'MTR';
+    case 'KGS': return 'KGM';
+    case 'ROLLS': return 'ROL';
+    case 'SETS': return 'SET';
+    default: break;
+  }
+  if (normalizedUnit.includes('KG') || normalizedUnit.includes('N.W')) {
+    return 'KGM';
+  }
+  return unit;
+}
+
+// Hàm thu thập dữ liệu từ bảng hàng hóa
+function collectGoodsData() {
+  const rows = document.querySelectorAll('#goodsTable tbody tr');
+  const goods = [];
+  rows.forEach(row => {
+    const itemCode = row.querySelector('input[name^="itemCode_"]')?.value || '';
+    if (!itemCode) return;
+    goods.push({
+      fieldNo3: row.querySelector('td')?.textContent?.trim() || '',
+      itemCode: itemCode,
+      hsCode: row.querySelector('input[name^="hsCode_"]')?.value || '',
+      itemName: row.querySelector('textarea[name^="itemName_"],input[name^="itemName_"]')?.value || '',
+      quantityUnitCode1: row.querySelector('input[name^="quantityUnitCode1_"]')?.value || '',
+      quantity1: row.querySelector('input[name^="quantity1_"]')?.value || '',
+      quantityUnitCode2: row.querySelector('input[name^="quantityUnitCode2_"]')?.value || '',
+      quantity2: row.querySelector('input[name^="quantity2_"]')?.value || '',
+      invoiceUnitPrice: row.querySelector('input[name^="invoiceUnitPrice_"]')?.value || '',
+      invoiceValue: row.querySelector('input[name^="invoiceValue_"]')?.value || '',
+      unitPriceCurrencyCode: row.querySelector('input[name^="unitPriceCurrencyCode_"]')?.value || 'USD',
+      importTaxClassificationCode: row.querySelector('input[name^="importTaxClassificationCode_"]')?.value || 'B01',
+      exemptionReductionCode: row.querySelector('input[name^="exemptionReductionCode_"]')?.value || 'XN210',
+      customsStandardUnit: row.querySelector('input[name^="customsStandardUnit_"]')?.value || ''
+    });
+  });
+  return goods;
+}
+
+// Tạo XML cho danh sách hàng hóa
+function generateGoodItems() {
+  const goods = collectGoodsData();
+  let items = '';
+  goods.forEach((item, index) => {
+    items += `
+        <GoodItem>
+          <FieldNo3>${escapeXML(item.fieldNo3)}</FieldNo3>
+          <HSCode>${escapeXML(item.hsCode)}</HSCode>
+          <ItemCodeForSpecialProcedure />
+          <ItemCodeOfGoodsRecordedInLicensesPermits />
+          <ItemCode>${escapeXML(item.itemCode)}</ItemCode>
+          <ItemName>${escapeXML(item.itemName)}</ItemName>
+          <Quantity1>${escapeXML(item.quantity1)}</Quantity1>
+          <QuantityUnitCode1>${escapeXML(item.quantityUnitCode1)}</QuantityUnitCode1>
+          <Quantity1OfStatisticalStandard />
+          <UnitCodeOfStatisticalStandard />
+          <StatisticalValue />
+          <CurrencyCodeOfStatisticalValue />
+          <InvoicePriceKind />
+          <Quantity2>${escapeXML(item.quantity2)}</Quantity2>
+          <QuantityUnitCode2>${escapeXML(item.quantityUnitCode2)}</QuantityUnitCode2>
+          <InvoiceValue>${escapeXML(item.invoiceValue)}</InvoiceValue>
+          <InvoiceUnitPrice>${escapeXML(item.invoiceUnitPrice)}</InvoiceUnitPrice>
+          <UnitPriceCurrencyCode>${escapeXML(item.unitPriceCurrencyCode)}</UnitPriceCurrencyCode>
+          <PriceQuantityUnit>${escapeXML(item.quantityUnitCode1)}</PriceQuantityUnit>
+          <FreightOfIndividualItem />
+          <FreightOfIndividualItemCurrencyCode />
+          <DutiableStandard />
+          <UnitCodeOfDutiableStandard />
+          <QuantityUnitPrice>${escapeXML(item.quantityUnitCode1)}</QuantityUnitPrice>
+          <DutiableValue />
+          <DutiableValueOfOtherCurrencyCode />
+          <DutiableValueInOtherCurrency />
+          <TaxRate />
+          <TaxRateOfTax2 />
+          <TaxRateOfTax3 />
+          <ImportTaxClassificationCode>${escapeXML(item.importTaxClassificationCode)}</ImportTaxClassificationCode>
+          <ImportTax />
+          <ImportTax2 />
+          <ImportTax3 />
+          <ExemptionReductionCode>${escapeXML(item.exemptionReductionCode)}</ExemptionReductionCode>
+          <ExemptionReductionTax />
+          <SpecialConsumptionTaxClassificationCode />
+          <SpecialConsumptionTax />
+          <ExemptionReductionCodeOfSpecialConsumptionTax />
+          <ExemptionReductionTaxOfSpecialConsumptionTax />
+          <VATClassificationCode />
+          <VAT />
+          <ExemptionReductionCodeOfVAT />
+          <ExemptionReductionTaxOfVAT />
+          <EnvironmentalProtectionTaxClassificationCode />
+          <EnvironmentalProtectionTax />
+          <ExemptionReductionCodeOfEnvironmentalProtectionTax />
+          <ExemptionReductionTaxOfEnvironmentalProtectionTax />
+          <OtherTaxes />
+          <TypeOfClassified />
+          <CodeOfOtherFeesTaxes />
+          <ValueOfOtherFeesTaxes />
+          <ExemptionCodeOfOtherFeesTaxes />
+          <ExemptionValueOfOtherFeesTaxes />
+          <CodeOfOtherFeesTaxes2 />
+          <ValueOfOtherFeesTaxes2 />
+          <ExemptionCodeOfOtherFeesTaxes2 />
+          <ExemptionValueOfOtherFeesTaxes2 />
+          <CodeOfOtherFeesTaxes3 />
+          <ValueOfOtherFeesTaxes3 />
+          <ExemptionCodeOfOtherFeesTaxes3 />
+          <ExemptionValueOfOtherFeesTaxes3 />
+          <CodeOfOtherFeesTaxes4 />
+          <ValueOfOtherFeesTaxes4 />
+          <ExemptionCodeOfOtherFeesTaxes4 />
+          <ExemptionValueOfOtherFeesTaxes4 />
+          <CodeOfOtherFeesTaxes5 />
+          <ValueOfOtherFeesTaxes5 />
+          <ExemptionCodeOfOtherFeesTaxes5 />
+          <ExemptionValueOfOtherFeesTaxes5 />
+          <CodeOfOtherFeesTaxes6 />
+          <ValueOfOtherFeesTaxes6 />
+          <ExemptionCodeOfOtherFeesTaxes6 />
+          <ExemptionValueOfOtherFeesTaxes6 />
+          <TotalOfTaxValue />
+          <TotalOfProportional />
+          <TotalBasicPrice />
+          <ItemCustomsValue />
+        </GoodItem>`;
+  });
+  return items;
+}
+
+// Chức năng Xuất XML
+document.getElementById('exportXML')?.addEventListener('click', () => {
+  // Thu thập dữ liệu từ form
+  const data = {
+    maLoaiHinh: document.getElementById('maLoaiHinh')?.value || '',
+    phanLoaiCN_TC: document.getElementById('phanLoaiCN_TC')?.value || '',
+    maHQ: document.getElementById('maHQ')?.value || '',
+    maBoPhan: document.getElementById('maBoPhan')?.value || '',
+    ngayKhaiBao: document.getElementById('ngayKhaiBao')?.value.replace(/-/g, '') || '',
+    maPTVC: document.getElementById('maPTVC')?.value || '',
+    importerCode: document.getElementById('importerCode')?.value || '',
+    importerName: document.getElementById('importerName')?.value || '',
+    importerPostalCode: document.getElementById('importerPostalCode')?.value || '',
+    importerAddress: document.getElementById('importerAddress')?.value || '',
+    importerPhone: document.getElementById('importerPhone')?.value || '',
+    exporterName: document.getElementById('exporterName')?.value || '',
+    exporterAddress1: document.getElementById('exporterAddress1')?.value || '',
+    exporterAddress2: document.getElementById('exporterAddress2')?.value || '',
+    exporterAddress3: document.getElementById('exporterAddress3')?.value || '',
+    exporterAddress4: document.getElementById('exporterAddress4')?.value || '',
+    maNuoc: document.getElementById('maNuoc')?.value || '',
+    packageQuantity: document.getElementById('packageQuantity')?.value || '',
+    packageUnit: document.getElementById('packageUnit')?.value || '',
+    grossWeight: document.getElementById('grossWeight')?.value || '',
+    weightUnit: document.getElementById('weightUnit')?.value || '',
+    warehouseCode: document.getElementById('warehouseCode')?.value || '',
+    kyHieuBaoBi: document.getElementById('kyHieuBaoBi')?.value || '',
+    loadingVesselCode: document.getElementById('loadingVesselCode')?.value || '',
+    ngayHangDen: document.getElementById('ngayHangDen')?.value.replace(/-/g, '') || '',
+    unloadingLocation: document.getElementById('unloadingLocation')?.value || '',
+    loadingLocation: document.getElementById('loadingLocation')?.value || '',
+    containerQuantity: document.getElementById('containerQuantity')?.value || '',
+    soHopDong: document.getElementById('soHopDong')?.value || '',
+    ngayHopDong: document.getElementById('ngayHopDong')?.value.replace(/-/g, '') || '',
+    soHoaDon: document.getElementById('soHoaDon')?.value || '',
+    ngayPhatHanh: document.getElementById('ngayPhatHanh')?.value.replace(/-/g, '') || '',
+    phanLoaiHinhThucHoaDon: document.getElementById('phanLoaiHinhThucHoaDon')?.value || '',
+    phuongThucThanhToan: document.getElementById('phuongThucThanhToan')?.value || '',
+    dieuKienGiaHoaDon: document.getElementById('dieuKienGiaHoaDon')?.value || '',
+    maDongTienHoaDon: document.getElementById('maDongTienHoaDon')?.value || '',
+    maPhanLoaiKhaiTriGia: document.getElementById('maPhanLoaiKhaiTriGia')?.value || '',
+    maXacDinhThoiHanNopThue: document.getElementById('maXacDinhThoiHanNopThue')?.value || '',
+    currencyExchangeRate: document.getElementById('currencyExchangeRate')?.value || '',
+    diaDiemDichBaoThue: document.getElementById('diaDiemDichBaoThue')?.value || '',
+    ngayBatDau: document.getElementById('ngayBatDau')?.value.replace(/-/g, '') || '',
+    ngayDenDich: document.getElementById('ngayDenDich')?.value.replace(/-/g, '') || '',
+    ghiChu: document.getElementById('ghiChu')?.value || ''
+  };
+
+  // Tạo XML theo cấu trúc ECUS5VNACCS2018
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<Root>
+  <Header>
+    <App>ECUS5VNACCS2018</App>
+    <DBVersion>300</DBVersion>
+    <LastUpdate>01/07/2025</LastUpdate>
+    <VersionMessage>3.0</VersionMessage>
+    <Date>${escapeXML(data.ngayKhaiBao)}</Date>
+  </Header>
+  <Body>
+    <Declaration>
+      <DeclarationNo></DeclarationNo>
+      <ClassificationOfOutputting />
+      <FirstDeclarationNo />
+      <BranchNumberOfDividedDeclaration />
+      <NumberOfDivisionsOfDividedDeclaration />
+      <DeclarationNoOfTentativeImportExportDeclaration />
+      <AppName>ECUSX5NET</AppName>
+      <InspectionKindClassification />
+      <DeclarationStatus></DeclarationStatus>
+      <DeclarationVersion>CT</DeclarationVersion>
+      <DeclarationKindCode>${escapeXML(data.maLoaiHinh)}</DeclarationKindCode>
+      <CargoClassificationCode />
+      <MeansOfTransportationCode>${escapeXML(data.maPTVC)}</MeansOfTransportationCode>
+      <ClassificationOfIndividualOrganization>${escapeXML(data.phanLoaiCN_TC)}</ClassificationOfIndividualOrganization>
+      <DeclarantClassification />
+      <CustomsOfficeCode>${escapeXML(data.maHQ)}</CustomsOfficeCode>
+      <CustomsOfficeName />
+      <CustomsSubSection>${escapeXML(data.maBoPhan)}</CustomsSubSection>
+      <YearOfDeclaration />
+      <SerialNumberOfDeclaration />
+      <DateOfDeclaration />
+      <TimeOfDeclaration />
+      <ImporterCode>${escapeXML(data.importerCode)}</ImporterCode>
+      <ImporterName>${escapeXML(data.importerName)}</ImporterName>
+      <Postcode>${escapeXML(data.importerPostalCode)}</Postcode>
+      <AddressOfImporter>${escapeXML(data.importerAddress)}</AddressOfImporter>
+      <TelephoneNumberOfImporter>${escapeXML(data.importerPhone)}</TelephoneNumberOfImporter>
+      <FaxNumberOfImporter />
+      <E_MailOfImporter />
+      <ConsignorName>${escapeXML(data.exporterName)}</ConsignorName>
+      <ConsignorCode />
+      <Address1>${escapeXML(data.exporterAddress1)}</Address1>
+      <Address2>${escapeXML(data.exporterAddress2)}</Address2>
+      <Address3>${escapeXML(data.exporterAddress3)}</Address3>
+      <Address4>${escapeXML(data.exporterAddress4)}</Address4>
+      <CountryCoded>${escapeXML(data.maNuoc)}</CountryCoded>
+      <CountryName />
+      <TelephoneNumberOfConsignor />
+      <FaxNumberOfConsignor />
+      <E_MailOfConsignor />
+      <DeclarantCode />
+      <DeclarantName />
+      <PostcodeOfDeclarant />
+      <AddressOfDeclarant />
+      <TelephoneNumberOfDeclarant />
+      <FaxNumberOfDeclarant />
+      <E_MailOfDeclarant />
+      <CargoPiece>${escapeXML(data.packageQuantity)}</CargoPiece>
+      <PieceUnitCode>${escapeXML(data.packageUnit)}</PieceUnitCode>
+      <CargoWeightGross>${escapeXML(data.grossWeight)}</CargoWeightGross>
+      <WeightUnitCodeGross>${escapeXML(data.weightUnit)}</WeightUnitCodeGross>
+      <NumberOfHandledContainers>${escapeXML(data.containerQuantity)}</NumberOfHandledContainers>
+      <CustomsWarehouseCode>${escapeXML(data.warehouseCode)}</CustomsWarehouseCode>
+      <UnloadingPortName />
+      <UnloadingPortCode>${escapeXML(data.unloadingLocation)}</UnloadingPortCode>
+      <LoadingLocationName />
+      <LoadingLocationCode>${escapeXML(data.loadingLocation)}</LoadingLocationCode>
+      <LoadingLocationName />
+      <LoadingVesselCode>${escapeXML(data.loadingVesselCode)}</LoadingVesselCode>
+      <LoadingVesselAircraftName />
+      <ArrivalDate>${escapeXML(data.ngayHangDen)}</ArrivalDate>
+      <MarksAndNumbers>${escapeXML(data.kyHieuBaoBi)}</MarksAndNumbers>
+      <DateOfInitialPermit />
+      <ContractNo>${escapeXML(data.soHopDong)}</ContractNo>
+      <ContractDate>${escapeXML(data.ngayHopDong)}</ContractDate>
+      <ContractDateEnd />
+      <OtherLawCode />
+      <OtherLawCode2 />
+      <OtherLawCode3 />
+      <OtherLawCode4 />
+      <OtherLawCode5 />
+      <InvoiceClassificationCode>${escapeXML(data.phanLoaiHinhThucHoaDon)}</InvoiceClassificationCode>
+      <InvoiceNo>${escapeXML(data.soHoaDon)}</InvoiceNo>
+      <ElectronicInvoiceReceiptNo />
+      <InvoiceDate>${escapeXML(data.ngayPhatHanh)}</InvoiceDate>
+      <TermOfPayment>${escapeXML(data.phuongThucThanhToan)}</TermOfPayment>
+      <InvoicePriceKindCode />
+      <InvoicePriceConditionCode>${escapeXML(data.dieuKienGiaHoaDon)}</InvoicePriceConditionCode>
+      <InvoiceCurrencyCode>${escapeXML(data.maDongTienHoaDon)}</InvoiceCurrencyCode>
+      <TotalInvoicePrice />
+      <TotalOfTaxValue />
+      <TotalOfProportional />
+      <TotalBasicPrice />
+      <ResultCodeOfInspection />
+      <PermitType />
+      <PermitLicenseNo />
+      <PermitType2 />
+      <PermitLicenseNo2 />
+      <PermitType3 />
+      <PermitLicenseNo3 />
+      <PermitType4 />
+      <PermitLicenseNo4 />
+      <PermitType5 />
+      <PermitLicenseNo5 />
+      <ValuationDeclarationDemarcationCode>${escapeXML(data.maPhanLoaiKhaiTriGia)}</ValuationDeclarationDemarcationCode>
+      <AcceptedNumberOfComprehensiveValuationDeclaration />
+      <IdentificationOfComprehensive />
+      <ClassificationCodeOfComprehensive />
+      <FormulaOfComprehensive />
+      <CurrencyCodeOfBasePriceForValuationAdjustment />
+      <BasePriceForValuationAdjustment />
+      <FreightDemarcationCode />
+      <FreightCurrencyCode />
+      <Freight />
+      <InsuranceDemarcationCode />
+      <InsuranceCurrencyCode />
+      <InsuranceAmount />
+      <RegistrationNumberOfComprehensiveInsurance />
+      <CodeOfValuationDeclarationTitle />
+      <ValuationAdjustmentDemarcationCode />
+      <CurrencyCodeOfEvaluatedAmount />
+      <EvaluatedAmount />
+      <TotalOfProportionalDistributionOnEvaluatedAmount />
+      <CodeOfValuationDeclarationTitle2 />
+      <ValuationAdjustmentDemarcationCode2 />
+      <CurrencyCodeOfEvaluatedAmount2 />
+      <EvaluatedAmount2 />
+      <TotalOfProportionalDistributionOnEvaluatedAmount2 />
+      <CodeOfValuationDeclarationTitle3 />
+      <ValuationAdjustmentDemarcationCode3 />
+      <CurrencyCodeOfEvaluatedAmount3 />
+      <EvaluatedAmount3 />
+      <TotalOfProportionalDistributionOnEvaluatedAmount3 />
+      <CodeOfValuationDeclarationTitle4 />
+      <ValuationAdjustmentDemarcationCode4 />
+      <CurrencyCodeOfEvaluatedAmount4 />
+      <EvaluatedAmount4 />
+      <TotalOfProportionalDistributionOnEvaluatedAmount4 />
+      <CodeOfValuationDeclarationTitle5 />
+      <ValuationAdjustmentDemarcationCode5 />
+      <CurrencyCodeOfEvaluatedAmount5 />
+      <EvaluatedAmount5 />
+      <TotalOfProportionalDistributionOnEvaluatedAmount5 />
+      <DetailsOfValuation />
+      <TaxSubjectCode />
+      <TaxSubjectName />
+      <TotalTaxAmount />
+      <NumberOfColumns />
+      <TaxSubjectCode2 />
+      <TaxSubjectName2 />
+      <TotalTaxAmount2 />
+      <NumberOfColumns2 />
+      <TaxSubjectCode3 />
+      <TaxSubjectName3 />
+      <TotalTaxAmount3 />
+      <NumberOfColumns3 />
+      <TaxSubjectCode4 />
+      <TaxSubjectName4 />
+      <TotalTaxAmount4 />
+      <NumberOfColumns4 />
+      <TaxSubjectCode5 />
+      <TaxSubjectName5 />
+      <TotalTaxAmount5 />
+      <NumberOfColumns5 />
+      <TaxSubjectCode6 />
+      <TaxSubjectName6 />
+      <TotalTaxAmount6 />
+      <NumberOfColumns6 />
+      <TotalPayableTax />
+      <SecurityAmount />
+      <CurrencyCode>${escapeXML(data.maDongTienHoaDon)}</CurrencyCode>
+      <CurrencyExchangeRate>${escapeXML(data.currencyExchangeRate)}</CurrencyExchangeRate>
+      <CurrencyCode2 />
+      <CurrencyExchangeRate2 />
+      <CurrencyCode3 />
+      <CurrencyExchangeRate3 />
+      <CodeOfExtendingDueDateForPayment>${escapeXML(data.maXacDinhThoiHanNopThue)}</CodeOfExtendingDueDateForPayment>
+      <TaxPayer />
+      <ReleaseBeforePermit />
+      <PaymentClassification />
+      <BankPaymentCode />
+      <BankPaymentIssuedYear />
+      <BankPaymentSign />
+      <BankPaymentNo />
+      <SecuritySupplierBankCode />
+      <SecurityBankSign />
+      <BankPaymentSign />
+      <SecurityNo />
+      <Structure />
+      <NumberOfDeclarationColumn />
+      <ClassificationOfDossiersAttachment />
+      <ElectronicDeclarationNo />
+      <ClassificationOfDossiersAttachment2 />
+      <ElectronicDeclarationNo2 />
+      <ClassificationOfDossiersAttachment3 />
+      <ElectronicDeclarationNo3 />
+      <Notes>${escapeXML(data.ghiChu)}</Notes>
+      <EnterpriseInternalControlNumber />
+      <ManagementNumberUser />
+      <CustomsInstructionClassification />
+      <DateOfCustomsInstruction />
+      <CaseTitleOfCustomsInstruction />
+      <ContentOfCustomsInstruction />
+      <DateOfCustomsInstruction2 />
+      <CaseTitleOfCustomsInstruction2 />
+      <ContentOfCustomsInstruction2 />
+      <DateOfCustomsInstruction3 />
+      <CaseTitleOfCustomsInstruction3 />
+      <ContentOfCustomsInstruction3 />
+      <DateOfCustomsInstruction4 />
+      <CaseTitleOfCustomsInstruction4 />
+      <ContentOfCustomsInstruction4 />
+      <DateOfCustomsInstruction5 />
+      <CaseTitleOfCustomsInstruction5 />
+      <ContentOfCustomsInstruction5 />
+      <DateOfCustomsInstruction6 />
+      <CaseTitleOfCustomsInstruction6 />
+      <ContentOfCustomsInstruction6 />
+      <DateOfCustomsInstruction7 />
+      <CaseTitleOfCustomsInstruction7 />
+      <ContentOfCustomsInstruction7 />
+      <DateOfCustomsInstruction8 />
+      <CaseTitleOfCustomsInstruction8 />
+      <ContentOfCustomsInstruction8 />
+      <DateOfCustomsInstruction9 />
+      <CaseTitleOfCustomsInstruction9 />
+      <ContentOfCustomsInstruction9 />
+      <DateOfCustomsInstruction10 />
+      <CaseTitleOfCustomsInstruction10 />
+      <ContentOfCustomsInstruction10 />
+      <NameHeadCustoms />
+      <DateOfPermit />
+      <TimeOfPermit />
+      <DateCompletionInspection />
+      <TimeCompletionInspection />
+      <ClassificationOfPostInspection />
+      <BPApprovalDate />
+      <BPApprovalTime />
+      <BPCompletionDate />
+      <BPCompletionTime />
+      <ExpectedNumberDaysUntil />
+      <DateOfPaymentDeclaration />
+      <TimeOfPaymentDeclaration />
+      <Title />
+      <TaxCodeOfDeferredTax />
+      <NameOfDeferredTax />
+      <DeadlineOfPaymentAfter />
+      <TaxCodeOfDeferredTax2 />
+      <NameOfDeferredTax2 />
+      <DeadlineOfPaymentAfter2 />
+      <TaxCodeOfDeferredTax3 />
+      <NameOfDeferredTax3 />
+      <DeadlineOfPaymentAfter3 />
+      <TaxCodeOfDeferredTax4 />
+      <NameOfDeferredTax4 />
+      <DeadlineOfPaymentAfter4 />
+      <TaxCodeOfDeferredTax5 />
+      <NameOfDeferredTax5 />
+      <DeadlineOfPaymentAfter5 />
+      <TaxCodeOfDeferredTax6 />
+      <NameOfDeferredTax6 />
+      <DeadlineOfPaymentAfter6 />
+      <TaxCodeDeferredTaxVAT />
+      <NameDeferredTaxVAT />
+      <DeadlinePaymentAfterTaxVAT />
+      <StartDate>${escapeXML(data.ngayBatDau)}</StartDate>
+      <TransitLocationForBondedTransport />
+      <ArrivalDateTransport />
+      <StartDateOfTransport />
+      <TransitLocationForBondedTransport2 />
+      <ArrivalDateTransport2 />
+      <StartDateOfTransport2 />
+      <TransitLocationForBondedTransport3 />
+      <ArrivalDateTransport3 />
+      <StartDateOfTransport3 />
+      <DestinationLocationForBondedTransport>${escapeXML(data.diaDiemDichBaoThue)}</DestinationLocationForBondedTransport>
+      <ArrivalDateOfTransport>${escapeXML(data.ngayDenDich)}</ArrivalDateOfTransport>
+      <ContractNoExport />
+      <RecordNo />
+      <Supplier />
+      <PaymentVoucherNumber />
+      <PaymentVoucherDate />
+      <GoodItems>
+        ${generateGoodItems()}
+      </GoodItems>
+      <Containers>
+        </Containers>
+    </Declaration>
+  </Body>
+</Root>`;
+
+  // Tạo và tải file XML
+  const blob = new Blob([xml], { type: 'application/xml' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ecus_declaration.xml';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+// Chức năng Import XML
+document.getElementById('importXMLButton')?.addEventListener('click', () => {
+  document.getElementById('importXML')?.click();
+});
+
+document.getElementById('importXML')?.addEventListener('change', (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(e.target.result, 'application/xml');
+
+      // Kiểm tra lỗi XML
+      if (xmlDoc.getElementsByTagName('parsererror').length > 0) {
+        alert('File XML không hợp lệ!');
+        return;
+      }
+
+      // Hàm helper để lấy giá trị từ thẻ
+      const getXmlValue = (parent, tagName) => {
+        const element = parent.getElementsByTagName(tagName)[0];
+        return element ? element.textContent : '';
+      };
+
+      // Hàm helper để định dạng ngày tháng từ YYYYMMDD sang YYYY-MM-DD
+      const formatDate = (dateStr) => {
+        if (dateStr && dateStr.length === 8) {
+          return `${dateStr.substring(0, 4)}-${dateStr.substring(4, 6)}-${dateStr.substring(6, 8)}`;
+        }
+        return dateStr;
+      };
+      
+      const declarationNode = xmlDoc.querySelector('Declaration');
+      if (!declarationNode) {
+        alert("Không tìm thấy thẻ <Declaration> trong file XML.");
+        return;
+      }
+      
+      // Ánh xạ dữ liệu từ XML vào form
+      const elementsToUpdate = {
+        maLoaiHinh: getXmlValue(declarationNode, 'DeclarationKindCode'),
+        phanLoaiCN_TC: getXmlValue(declarationNode, 'ClassificationOfIndividualOrganization'),
+        maHQ: getXmlValue(declarationNode, 'CustomsOfficeCode'),
+        maBoPhan: getXmlValue(declarationNode, 'CustomsSubSection'),
+        maPTVC: getXmlValue(declarationNode, 'MeansOfTransportationCode'),
+        importerCode: getXmlValue(declarationNode, 'ImporterCode'),
+        importerName: getXmlValue(declarationNode, 'ImporterName'),
+        importerPostalCode: getXmlValue(declarationNode, 'Postcode'),
+        importerAddress: getXmlValue(declarationNode, 'AddressOfImporter'),
+        importerPhone: getXmlValue(declarationNode, 'TelephoneNumberOfImporter'),
+        exporterName: getXmlValue(declarationNode, 'ConsignorName'),
+        exporterAddress1: getXmlValue(declarationNode, 'Address1'),
+        exporterAddress2: getXmlValue(declarationNode, 'Address2'),
+        exporterAddress3: getXmlValue(declarationNode, 'Address3'),
+        exporterAddress4: getXmlValue(declarationNode, 'Address4'),
+        maNuoc: getXmlValue(declarationNode, 'CountryCoded'),
+        packageQuantity: getXmlValue(declarationNode, 'CargoPiece'),
+        packageUnit: getXmlValue(declarationNode, 'PieceUnitCode'),
+        grossWeight: getXmlValue(declarationNode, 'CargoWeightGross'),
+        weightUnit: getXmlValue(declarationNode, 'WeightUnitCodeGross'),
+        warehouseCode: getXmlValue(declarationNode, 'CustomsWarehouseCode'),
+        kyHieuBaoBi: getXmlValue(declarationNode, 'MarksAndNumbers'),
+        loadingVesselCode: getXmlValue(declarationNode, 'LoadingVesselCode'),
+        ngayHangDen: formatDate(getXmlValue(declarationNode, 'ArrivalDate')),
+        unloadingLocation: getXmlValue(declarationNode, 'UnloadingPortCode'),
+        loadingLocation: getXmlValue(declarationNode, 'LoadingLocationCode'),
+        containerQuantity: getXmlValue(declarationNode, 'NumberOfHandledContainers'),
+        soHopDong: getXmlValue(declarationNode, 'ContractNo'),
+        ngayHopDong: formatDate(getXmlValue(declarationNode, 'ContractDate')),
+        soHoaDon: getXmlValue(declarationNode, 'InvoiceNo'),
+        ngayPhatHanh: formatDate(getXmlValue(declarationNode, 'InvoiceDate')),
+        phanLoaiHinhThucHoaDon: getXmlValue(declarationNode, 'InvoiceClassificationCode'),
+        phuongThucThanhToan: getXmlValue(declarationNode, 'TermOfPayment'),
+        dieuKienGiaHoaDon: getXmlValue(declarationNode, 'InvoicePriceConditionCode'),
+        maDongTienHoaDon: getXmlValue(declarationNode, 'InvoiceCurrencyCode'),
+        maPhanLoaiKhaiTriGia: getXmlValue(declarationNode, 'ValuationDeclarationDemarcationCode'),
+        maXacDinhThoiHanNopThue: getXmlValue(declarationNode, 'CodeOfExtendingDueDateForPayment'),
+        currencyExchangeRate: getXmlValue(declarationNode, 'CurrencyExchangeRate'),
+        diaDiemDichBaoThue: getXmlValue(declarationNode, 'DestinationLocationForBondedTransport'),
+        ngayBatDau: formatDate(getXmlValue(declarationNode, 'StartDate')),
+        ngayDenDich: formatDate(getXmlValue(declarationNode, 'ArrivalDateOfTransport')),
+        ghiChu: getXmlValue(declarationNode, 'Notes')
+      };
+
+      for (const id in elementsToUpdate) {
+        const element = document.getElementById(id);
+        if (element) {
+          element.value = elementsToUpdate[id];
+        }
+      }
+
+      // Nhập dữ liệu hàng hóa từ XML
+      const goodItems = xmlDoc.querySelectorAll('GoodItem');
+      const tbody = document.querySelector('#goodsTable tbody');
+      
+      // Xóa các dòng hiện tại (trừ dòng đầu tiên)
+      while (tbody.children.length > 1) {
+        tbody.removeChild(tbody.lastChild);
+      }
+
+      goodItems.forEach((item, index) => {
+        let row;
+        if (index === 0) {
+          row = tbody.children[0];
+        } else {
+          addRow();
+          row = tbody.lastChild;
+        }
+
+        const rowData = {
+          itemCode: getXmlValue(item, 'ItemCode'),
+          hsCode: getXmlValue(item, 'HSCode'),
+          itemName: getXmlValue(item, 'ItemName'),
+          quantityUnitCode1: getXmlValue(item, 'QuantityUnitCode1'),
+          quantity1: getXmlValue(item, 'Quantity1'),
+          quantityUnitCode2: getXmlValue(item, 'QuantityUnitCode2'),
+          quantity2: getXmlValue(item, 'Quantity2'),
+          invoiceUnitPrice: getXmlValue(item, 'InvoiceUnitPrice'),
+          invoiceValue: getXmlValue(item, 'InvoiceValue'),
+          unitPriceCurrencyCode: getXmlValue(item, 'UnitPriceCurrencyCode') || 'USD',
+          importTaxClassificationCode: getXmlValue(item, 'ImportTaxClassificationCode') || 'B01',
+          exemptionReductionCode: getXmlValue(item, 'ExemptionReductionCode') || 'XN210',
+          customsStandardUnit: getXmlValue(item, 'UnitCodeOfDutiableStandard') || ''
+        };
+
+        for (const field in rowData) {
+          const input = row.querySelector(`[name^="${field}_"]`);
+          if (input) {
+            input.value = rowData[field];
+            adjustInputWidth(input);
+          }
+        }
+      });
+
+      capNhatTong();
+      alert('Đã nhập dữ liệu từ file XML!');
+    } catch (error) {
+      alert('Lỗi khi đọc file XML: ' + error.message);
+    }
+  };
+  reader.readAsText(file);
+});
+
+// Functions for goods table management
+function addRow() {
+  const tbody = document.querySelector('#goodsTable tbody');
+  const rowCount = tbody.children.length + 1;
+  const newRow = document.createElement('tr');
+  
+  newRow.innerHTML = `
+    <td>${rowCount}</td>
+    <td><input type="text" name="itemCode_${rowCount}" placeholder="Mã hàng" oninput="adjustInputWidth(this)"></td>
+    <td><input type="text" name="hsCode_${rowCount}" placeholder="Mã HS" oninput="adjustInputWidth(this)"></td>
+    <td><textarea name="itemName_${rowCount}" placeholder="Tên hàng hóa" oninput="adjustInputWidth(this)"></textarea></td>
+    <td><input type="number" name="quantity1_${rowCount}" placeholder="SL" step="0.01" oninput="calculateValues(this); adjustInputWidth(this)"></td>
+    <td><input type="text" name="quantityUnitCode1_${rowCount}" placeholder="ĐV" oninput="adjustInputWidth(this)"></td>
+    <td><input type="number" name="quantity2_${rowCount}" placeholder="SL2" step="0.01" oninput="adjustInputWidth(this)"></td>
+    <td><input type="text" name="quantityUnitCode2_${rowCount}" placeholder="ĐV2" oninput="adjustInputWidth(this)"></td>
+    <td><input type="number" name="invoiceUnitPrice_${rowCount}" placeholder="Đơn giá" step="0.01" oninput="calculateValues(this); adjustInputWidth(this)"></td>
+    <td><input type="number" name="invoiceValue_${rowCount}" placeholder="Trị giá" step="0.01" readonly></td>
+    <td><input type="text" name="unitPriceCurrencyCode_${rowCount}" value="USD" oninput="adjustInputWidth(this)"></td>
+    <td><input type="text" name="importTaxClassificationCode_${rowCount}" value="B01" oninput="adjustInputWidth(this)"></td>
+    <td><input type="text" name="exemptionReductionCode_${rowCount}" value="XN210" oninput="adjustInputWidth(this)"></td>
+    <td><input type="text" name="customsStandardUnit_${rowCount}" placeholder="Đơn vị" oninput="adjustInputWidth(this)"></td>
+    <td><button type="button" class="delete-row" onclick="deleteRow(this)">Xóa</button></td>
+  `;
+  
+  tbody.appendChild(newRow);
+}
+
+function deleteRow(button) {
+  const row = button.closest('tr');
+  const tbody = row.parentNode;
+  if (tbody.children.length > 1) {
+    row.remove();
+    updateRowNumbers();
+    capNhatTong();
+  }
+}
+
+function updateRowNumbers() {
+  const tbody = document.querySelector('#goodsTable tbody');
+  Array.from(tbody.children).forEach((row, index) => {
+    row.children[0].textContent = index + 1;
+  });
+}
+
+function calculateValues(input) {
+  const row = input.closest('tr');
+  const quantity = parseFloat(row.querySelector('input[name^="quantity1_"]')?.value) || 0;
+  const unitPrice = parseFloat(row.querySelector('input[name^="invoiceUnitPrice_"]')?.value) || 0;
+  const valueInput = row.querySelector('input[name^="invoiceValue_"]');
+  
+  if (valueInput) {
+    valueInput.value = (quantity * unitPrice).toFixed(2);
+  }
+  
+  capNhatTong();
+}
+
+function capNhatTong() {
+  const rows = document.querySelectorAll('#goodsTable tbody tr');
+  let totalValue = 0;
+  let totalQuantity = 0;
+  let currency = 'USD';
+
+  rows.forEach(row => {
+    const quantity = parseFloat(row.querySelector('input[name^="quantity1_"]')?.value) || 0;
+    const value = parseFloat(row.querySelector('input[name^="invoiceValue_"]')?.value) || 0;
+    const rowCurrency = row.querySelector('input[name^="unitPriceCurrencyCode_"]')?.value || 'USD';
+    
+    totalQuantity += quantity;
+    totalValue += value;
+    if (rowCurrency && value > 0) {
+      currency = rowCurrency;
+    }
+  });
+
+  document.getElementById('totalValue').textContent = `${totalValue.toFixed(2)} ${currency}`;
+  document.getElementById('totalQuantity').textContent = totalQuantity.toFixed(2);
+}
+
+function highlightInput(input) {
+  if (input.value.trim() !== '') {
+    input.classList.add('filled-input');
+  } else {
+    input.classList.remove('filled-input');
+  }
+}
+
+// Excel Import functionality
+document.getElementById('importExcelButton')?.addEventListener('click', () => {
+  document.getElementById('importExcel')?.click();
+});
+
+document.getElementById('importExcel')?.addEventListener('change', (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+      if (jsonData.length < 2) {
+        alert('File Excel không có dữ liệu!');
+        return;
+      }
+
+      const tbody = document.querySelector('#goodsTable tbody');
+      while (tbody.children.length > 1) {
+        tbody.removeChild(tbody.lastChild);
+      }
+
+      jsonData.slice(1).forEach((row, index) => {
+        if (row.length === 0) return;
+
+        let targetRow;
+        if (index === 0) {
+          targetRow = tbody.children[0];
+        } else {
+          addRow();
+          targetRow = tbody.lastChild;
+        }
+
+        const inputs = targetRow.querySelectorAll('input, textarea');
+        row.forEach((cellValue, cellIndex) => {
+          if (cellIndex < inputs.length - 4) {
+            const input = inputs[cellIndex + 1];
+            if (input && !input.readOnly) {
+              input.value = cellValue || '';
+              adjustInputWidth(input);
+              if (input.name.includes('quantity1_') || input.name.includes('invoiceUnitPrice_')) {
+                calculateValues(input);
+              }
+            }
+          }
+        });
+      });
+
+      capNhatTong();
+      alert('Đã nhập dữ liệu từ file Excel!');
+    } catch (error) {
+      alert('Lỗi khi đọc file Excel: ' + error.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+});
+
+// Gọi lại mỗi khi nhập liệu
+document.querySelector('#goodsTable').addEventListener('input', capNhatTong);
+// Gọi khi import dữ liệu
+capNhatTong();
+</script>
+</body>
+</html>
